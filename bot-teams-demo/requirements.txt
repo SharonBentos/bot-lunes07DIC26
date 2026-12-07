@@ -1,0 +1,2 @@
+microsoft-agents-hosting-aiohttp>=1.10
+microsoft-agents-authentication-msal>=1.10

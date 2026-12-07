@@ -1,0 +1,26 @@
+# start_server.py — levanta el servidor web que recibe los mensajes de Teams.
+# Es casi igual al ejemplo oficial de Microsoft 365 Agents SDK (quickstart).
+from os import environ
+from microsoft_agents.hosting.core import AgentApplication
+from microsoft_agents.hosting.aiohttp import (
+    start_agent_process,
+    jwt_authorization_middleware,
+    CloudAdapter,
+)
+from aiohttp.web import Request, Response, Application, run_app
+
+
+def start_server(agent_application: AgentApplication, auth_configuration):
+    async def entry_point(req: Request) -> Response:
+        agent: AgentApplication = req.app["agent_app"]
+        adapter: CloudAdapter = req.app["adapter"]
+        return await start_agent_process(req, agent, adapter)
+
+    APP = Application(middlewares=[jwt_authorization_middleware])
+    APP.router.add_post("/api/messages", entry_point)   # aca llegan los mensajes
+    APP.router.add_get("/api/messages", lambda _: Response(status=200))
+    APP["agent_configuration"] = auth_configuration
+    APP["agent_app"] = agent_application
+    APP["adapter"] = agent_application.adapter
+
+    run_app(APP, host="localhost", port=int(environ.get("PORT", 3978)))
